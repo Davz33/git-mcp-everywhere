@@ -32,10 +32,11 @@
 
 [GitMCP](https://gitmcp.io) is a free, open-source, remote [Model Context Protocol (MCP)](https://docs.anthropic.com/en/docs/agents-and-tools/mcp) server that transforms **any** GitHub project (repositories or GitHub pages) into a documentation hub. It enables AI tools like Cursor to access up-to-date documentation and code, even if the LLM has never encountered them, thereby eliminating code hallucinations seamlessly.
 
-GitMCP supports **two flavors** -
+GitMCP supports **three flavors** -
 
 *   **Specific Repository (`gitmcp.io/{owner}/{repo}` or `{owner}.gitmcp.io/{repo}`):** Use these when you primarily work with a select number of libraries. This ensures your AI assistant always targets the correct project, enhancing security and relevance by preventing access to unintended repositories.
 *   **Generic Server (`gitmcp.io/docs`):** Use this for maximum flexibility when you need to switch between different repositories frequently. The AI assistant will prompt you (or decide based on context) which repository to access for each request. Be mindful that this relies on correctly identifying the target repository each time.
+*   **Local Git Repositories:** Use this to analyze your local codebases without pushing to GitHub. Perfect for private projects, work-in-progress code, or when you want to keep everything local. See [LOCAL_GIT_SETUP.md](./LOCAL_GIT_SETUP.md) for setup instructions.
 
 **With GitMCP:**
 

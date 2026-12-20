@@ -15,6 +15,21 @@ const __dirname = dirname(__filename);
 const endpoint = process.argv[2] || '/docs';
 const serverUrl = `http://localhost:5173${endpoint}`;
 
+// Helper function to convert local path to endpoint
+function convertLocalPathToEndpoint(localPath) {
+  // Convert absolute path to relative endpoint
+  if (localPath.startsWith('/')) {
+    return `/local${localPath}`;
+  } else {
+    return `/local/${localPath}`;
+  }
+}
+
+// Check if the endpoint is a local path
+const isLocalPath = endpoint.startsWith('/local/') || endpoint.startsWith('local/');
+const finalEndpoint = isLocalPath ? endpoint : endpoint;
+const finalServerUrl = `http://localhost:5173${finalEndpoint}`;
+
 // Check if server is already running
 async function isServerRunning(port = 5173) {
   return new Promise((resolve) => {
@@ -54,14 +69,14 @@ async function main() {
   const isRunning = await isServerRunning();
 
   if (isRunning) {
-    console.log('Development server already running, connecting to:', serverUrl);
+    console.log('Development server already running, connecting to:', finalServerUrl);
     // Server is already running, just proxy the MCP connection
     try {
       const { default: mcp } = await import('mcp-remote');
-      await mcp(serverUrl);
+      await mcp(finalServerUrl);
     } catch (error) {
       // Fallback to npx if import fails
-      const mcpProcess = spawn('npx', ['mcp-remote', serverUrl], {
+      const mcpProcess = spawn('npx', ['mcp-remote', finalServerUrl], {
         stdio: 'inherit',
         shell: true
       });
@@ -104,10 +119,10 @@ async function main() {
       process.exit(1);
     }
 
-    console.log('Server ready! Connecting MCP to:', serverUrl);
+    console.log('Server ready! Connecting MCP to:', finalServerUrl);
 
     // Now start the MCP connection
-    const mcpProcess = spawn('npx', ['mcp-remote', serverUrl], {
+    const mcpProcess = spawn('npx', ['mcp-remote', finalServerUrl], {
       stdio: 'inherit',
       shell: true
     });
