@@ -4,6 +4,7 @@ import { getDefaultRepoHandler } from "./DefaultRepoHandler.js";
 import { getGenericRepoHandler } from "./GenericRepoHandler.js";
 import { getThreejsRepoHandler } from "./ThreejsRepoHandler.js";
 import { getReactRouterRepoHandler } from "./ReactRouterRepoHandler.js";
+import { getLocalGitRepoHandler } from "./LocalGitRepoHandler.js";
 
 const handlers: RepoHandlerMap = {
   // handle all types of urls for three.js
@@ -11,10 +12,16 @@ const handlers: RepoHandlerMap = {
   // handle only the github type of urls for "generic" repos
   "all::docs/": getGenericRepoHandler(),
   "all::remix-run/react-router": getReactRouterRepoHandler(),
+  // handle local git repositories
+  "all::local/": getLocalGitRepoHandler(),
 };
 
 export function getHandlerByRepoData(repoData: RepoData): RepoHandler {
-  if (!repoData.repo && repoData.owner !== "docs") {
+  if (
+    !repoData.repo &&
+    repoData.owner !== "docs" &&
+    repoData.owner !== "local"
+  ) {
     console.log("Invalid repo data:", repoData);
 
     throw new Error(

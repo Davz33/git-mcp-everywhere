@@ -1,4 +1,6 @@
-export type UrlType = "subdomain" | "github" | "unknown";
+import { basename } from "path";
+
+export type UrlType = "subdomain" | "github" | "local" | "unknown";
 export type MinimalRepoData = {
   owner: string | null;
   repo: string | null;
@@ -7,6 +9,7 @@ export type MinimalRepoData = {
 export type RepoData = MinimalRepoData & {
   host: string;
   urlType: UrlType;
+  localPath?: string;
 };
 export type RequestData = {
   requestHost: string;
@@ -59,6 +62,24 @@ export function getRepoData(requestData: RequestData): RepoData {
       repo: path || null,
       host: requestHost,
       urlType: "subdomain",
+    };
+  }
+  // Check for local git repository pattern: localhost/local/{repoName}
+  else if (requestHost.includes("localhost") && path.startsWith("local/")) {
+    const repoName = path.replace("local/", "");
+    // Get the actual path from environment variable
+    const actualPath = process.env.LOCAL_REPO_PATH;
+    logData.owner = "local";
+    logData.repo = repoName;
+    logData.urlType = "local";
+    log("getRepoDataLog", JSON.stringify(logData, null, 2));
+
+    return {
+      owner: "local",
+      repo: repoName,
+      host: requestHost,
+      urlType: "local",
+      localPath: actualPath || repoName,
     };
   }
   // Check for github repo pattern: gitmcp.io/{owner}/{repo}, HOST_TEMP_URL/{owner}/{repo},

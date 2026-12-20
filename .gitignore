@@ -183,3 +183,6 @@ dist
 playwright-results/
 playwright-report/
 test-results/
+
+# React Router auto-generated types
+.react-router/types/
